@@ -1,1 +1,0 @@
-{"education_order": {"High School": 0, "Bachelor's": 1, "Master's": 2, "PhD": 3}, "binary_map": {"Yes": 1, "No": 0}, "nominal_cols": ["EmploymentType", "MaritalStatus", "LoanPurpose"], "scaled_for_model": false}

@@ -1,583 +1,590 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Can I borrow.ai — Intelligent Loan Default Risk Engine</title>
-    <meta name="description" content="Can I borrow.ai - AI-Powered Loan Underwriting, Default Risk Assessment, and What-If Analysis.">
-    
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    
-    <!-- Chart.js CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="/static/css/styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Calibrated loan default risk scoring with per-applicant reason codes.">
+<title>Can I borrow.ai — Loan Default Risk Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235b8cff'/%3E%3Ctext x='16' y='23' font-family='sans-serif' font-size='20' font-weight='700' fill='white' text-anchor='middle'%3E%24%3C/text%3E%3C/svg%3E">
 </head>
 <body>
-    <!-- Top Navigation Bar -->
-    <header class="app-header">
-        <div class="header-container">
-            <div class="brand-group">
-                <div class="brand-icon">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-                    </svg>
-                </div>
-                <div class="brand-details">
-                    <h1 class="brand-title">Can I borrow<span>.ai</span></h1>
-                    <p class="brand-subtitle">Intelligent Loan Underwriting & Risk Prediction</p>
-                </div>
-            </div>
 
-            <div class="header-meta">
-                <!-- Model Switcher Selector -->
-                <div class="model-select-wrapper">
-                    <label for="activeModelSelector" class="model-select-label">Active Model:</label>
-                    <select id="activeModelSelector" class="model-dropdown" onchange="onModelChange()">
-                        <option value="logistic_regression" selected>Logistic Regression (Best)</option>
-                        <option value="lightgbm">LightGBM Classifier</option>
-                    </select>
-                </div>
+<!-- Symbol sprite: icons defined once and referenced, rather than repeated
+     inline at every call site. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+    </symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+        <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+        <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+        <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+    </symbol>
+    <symbol id="i-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>
+    </symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+    </symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+    </symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 17a9 9 0 1 1 18 0"/><line x1="12" y1="17" x2="16" y2="11"/>
+    </symbol>
+</svg>
 
-                <div class="status-badge" id="modelStatusBadge">
-                    <span class="status-dot"></span>
-                    <span class="status-text" id="modelBadgeText">Logistic Regression Active</span>
-                </div>
-            </div>
+<header class="app-header">
+    <div class="header-inner">
+        <div class="brand">
+            <span class="brand-mark" aria-hidden="true">$</span>
+            <span class="brand-name">Can I borrow<span>.ai</span></span>
         </div>
-    </header>
 
-    <!-- Main Application Container -->
-    <main class="app-main">
-        <!-- Navigation Tabs -->
-        <nav class="tabs-nav" aria-label="Main Navigation">
-            <button class="tab-btn active" data-tab="single-prediction">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
-                Single Applicant Assessment
-            </button>
-            <button class="tab-btn" data-tab="what-if-sandbox">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-                What-If Scenario Simulator
-            </button>
-            <button class="tab-btn" data-tab="batch-predictor">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                Batch CSV Scoring
-            </button>
-            <button class="tab-btn" data-tab="model-explorer">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                Model Architecture & Insights
-            </button>
-        </nav>
-
-        <!-- TAB 1: SINGLE PREDICTION -->
-        <section id="single-prediction" class="tab-content active">
-            <!-- Preset Bar -->
-            <div class="preset-banner">
-                <div class="preset-label">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                    Quick Archetype Profiles:
-                </div>
-                <div class="preset-buttons">
-                    <button type="button" class="preset-pill" onclick="applyPreset('prime')">💎 Prime Borrower</button>
-                    <button type="button" class="preset-pill" onclick="applyPreset('homebuyer')">🏡 First-Time Homebuyer</button>
-                    <button type="button" class="preset-pill" onclick="applyPreset('graduate')">🎓 Recent Graduate</button>
-                    <button type="button" class="preset-pill" onclick="applyPreset('highrisk')">⚠️ High-Risk Subprime</button>
-                    <button type="button" class="preset-pill accent" onclick="loadRandomSample()">🎲 Random Sample Record</button>
-                </div>
+        <div class="header-controls">
+            <div class="model-switch">
+                <label class="sr-only" for="modelSelect">Active model</label>
+                <select id="modelSelect"></select>
             </div>
+            <span class="status-pill" id="statusPill">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="statusText">Connecting…</span>
+            </span>
+        </div>
+    </div>
+</header>
 
-            <div class="grid-layout">
-                <!-- Left Column: Form -->
-                <div class="form-column">
-                    <form id="loanForm" class="underwriting-form">
-                        <!-- Section 1: Demographics -->
-                        <div class="form-section">
-                            <div class="section-title-wrap">
-                                <span class="section-num">01</span>
-                                <h2 class="section-title">Applicant Demographics</h2>
-                            </div>
-                            <div class="form-row three-cols">
-                                <div class="form-group">
-                                    <label for="age">Age (years)</label>
-                                    <input type="number" id="age" name="Age" min="18" max="100" value="42" required>
-                                </div>
-                                <div class="form-group">
-                                    <label for="education">Education Level</label>
-                                    <select id="education" name="Education">
-                                        <option value="High School">High School</option>
-                                        <option value="Bachelor's" selected>Bachelor's Degree</option>
-                                        <option value="Master's">Master's Degree</option>
-                                        <option value="PhD">PhD / Doctorate</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label for="maritalStatus">Marital Status</label>
-                                    <select id="maritalStatus" name="MaritalStatus">
-                                        <option value="Married" selected>Married</option>
-                                        <option value="Single">Single</option>
-                                        <option value="Divorced">Divorced</option>
-                                    </select>
-                                </div>
-                            </div>
+<nav class="tabs">
+    <div class="tabs-inner" role="tablist" aria-label="Views">
+        <button class="tab" role="tab" id="tab-assess" aria-controls="panel-assess" aria-selected="true">
+            <svg aria-hidden="true"><use href="#i-user"/></svg>Assess applicant
+        </button>
+        <button class="tab" role="tab" id="tab-simulate" aria-controls="panel-simulate" aria-selected="false" tabindex="-1">
+            <svg aria-hidden="true"><use href="#i-sliders"/></svg>What-if
+        </button>
+        <button class="tab" role="tab" id="tab-batch" aria-controls="panel-batch" aria-selected="false" tabindex="-1">
+            <svg aria-hidden="true"><use href="#i-table"/></svg>Portfolio
+        </button>
+        <button class="tab" role="tab" id="tab-model" aria-controls="panel-model" aria-selected="false" tabindex="-1">
+            <svg aria-hidden="true"><use href="#i-chart"/></svg>Model
+        </button>
+    </div>
+</nav>
 
-                            <div class="form-row two-cols">
-                                <div class="form-group">
-                                    <label for="employmentType">Employment Type</label>
-                                    <select id="employmentType" name="EmploymentType">
-                                        <option value="Full-time" selected>Full-time Employed</option>
-                                        <option value="Part-time">Part-time</option>
-                                        <option value="Self-employed">Self-employed</option>
-                                        <option value="Unemployed">Unemployed</option>
+<main class="app-main">
+
+    <div class="mobile-model-switch">
+        <label class="label" for="modelSelectMobile">Active model</label>
+        <select id="modelSelectMobile"></select>
+    </div>
+
+    <!-- ============================================ 1. Assess an applicant -->
+    <section class="panel" id="panel-assess" role="tabpanel" aria-labelledby="tab-assess" tabindex="0">
+
+        <div class="presets">
+            <span class="eyebrow">Start from</span>
+            <button class="chip" data-preset="prime">Prime borrower</button>
+            <button class="chip" data-preset="homebuyer">First-time homebuyer</button>
+            <button class="chip" data-preset="graduate">Recent graduate</button>
+            <button class="chip" data-preset="subprime">High-risk subprime</button>
+            <button class="chip" id="randomSampleBtn">
+                <svg width="14" height="14" aria-hidden="true"><use href="#i-spark"/></svg>Random record
+            </button>
+        </div>
+
+        <div class="assess-grid">
+
+            <!-- Form ------------------------------------------------------- -->
+            <div class="form-col">
+                <form id="applicantForm" novalidate>
+
+                    <details class="form-section" open>
+                        <summary>
+                            <span class="section-step">1</span>
+                            <span class="section-heading">Applicant</span>
+                            <span class="section-summary" data-summary="applicant"></span>
+                            <svg class="section-caret" aria-hidden="true"><use href="#i-chevron"/></svg>
+                        </summary>
+                        <div class="section-body">
+                            <div class="grid-3">
+                                <div class="field">
+                                    <label class="label" for="Age">Age</label>
+                                    <input type="number" id="Age" name="Age" min="18" max="100" value="42" inputmode="numeric">
+                                </div>
+                                <div class="field">
+                                    <label class="label" for="Education">Education</label>
+                                    <select id="Education" name="Education">
+                                        <option>High School</option>
+                                        <option selected>Bachelor's</option>
+                                        <option>Master's</option>
+                                        <option>PhD</option>
                                     </select>
                                 </div>
-                                <div class="form-group">
-                                    <label for="monthsEmployed">Months Employed</label>
-                                    <input type="number" id="monthsEmployed" name="MonthsEmployed" min="0" max="400" value="64" required>
+                                <div class="field">
+                                    <label class="label" for="MonthsEmployed">Months employed</label>
+                                    <input type="number" id="MonthsEmployed" name="MonthsEmployed" min="0" max="600" value="64" inputmode="numeric">
+                                    <div class="field-meta"><span data-tenure></span></div>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label class="label" for="EmploymentType">Employment type</label>
+                                <select id="EmploymentType" name="EmploymentType">
+                                    <option selected>Full-time</option>
+                                    <option>Part-time</option>
+                                    <option>Self-employed</option>
+                                    <option>Unemployed</option>
+                                </select>
+                            </div>
+                            <p class="policy-note">
+                                <svg aria-hidden="true"><use href="#i-shield"/></svg>
+                                <span>Marital status and dependents are not collected. Both are prohibited
+                                bases for credit decisions under ECOA / Regulation&nbsp;B.</span>
+                            </p>
+                        </div>
+                    </details>
+
+                    <details class="form-section" open>
+                        <summary>
+                            <span class="section-step">2</span>
+                            <span class="section-heading">Financial standing</span>
+                            <span class="section-summary" data-summary="financial"></span>
+                            <svg class="section-caret" aria-hidden="true"><use href="#i-chevron"/></svg>
+                        </summary>
+                        <div class="section-body">
+                            <div class="grid-2">
+                                <div class="field">
+                                    <label class="label" for="Income">Annual income</label>
+                                    <div class="field-affix">
+                                        <span class="affix">$</span>
+                                        <input type="number" id="Income" name="Income" min="1000" max="10000000" step="1000" value="85000" inputmode="numeric">
+                                    </div>
+                                    <div class="field-meta"><span data-monthly-income></span></div>
+                                </div>
+                                <div class="field">
+                                    <label class="label" for="CreditScore">Credit score</label>
+                                    <input type="number" id="CreditScore" name="CreditScore" min="300" max="850" value="710" inputmode="numeric">
+                                    <div class="field-meta">
+                                        <span class="score-band" id="scoreBand"></span>
+                                        <span>300–850</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="grid-2">
+                                <div class="field">
+                                    <label class="label" for="NumCreditLines">Open credit lines</label>
+                                    <input type="number" id="NumCreditLines" name="NumCreditLines" min="0" max="50" value="3" inputmode="numeric">
+                                </div>
+                                <div class="field">
+                                    <label class="label" for="DTIRatio">Debt-to-income ratio</label>
+                                    <div class="slider-field">
+                                        <input type="range" id="DTIRatioRange" min="0" max="0.95" step="0.01" value="0.28"
+                                               aria-label="Debt-to-income ratio slider">
+                                        <input type="number" id="DTIRatio" name="DTIRatio" min="0" max="1" step="0.01" value="0.28" inputmode="decimal">
+                                    </div>
                                 </div>
                             </div>
                         </div>
+                    </details>
 
-                        <!-- Section 2: Financial Standing -->
-                        <div class="form-section">
-                            <div class="section-title-wrap">
-                                <span class="section-num">02</span>
-                                <h2 class="section-title">Financial Standing</h2>
-                            </div>
-                            <div class="form-row two-cols">
-                                <div class="form-group">
-                                    <label for="income">Annual Income ($ USD)</label>
-                                    <div class="input-with-prefix">
-                                        <span class="prefix">$</span>
-                                        <input type="number" id="income" name="Income" min="5000" max="1000000" step="1000" value="85000" required>
+                    <details class="form-section" open>
+                        <summary>
+                            <span class="section-step">3</span>
+                            <span class="section-heading">Requested loan</span>
+                            <span class="section-summary" data-summary="loan"></span>
+                            <svg class="section-caret" aria-hidden="true"><use href="#i-chevron"/></svg>
+                        </summary>
+                        <div class="section-body">
+                            <div class="grid-2">
+                                <div class="field">
+                                    <label class="label" for="LoanAmount">Loan amount</label>
+                                    <div class="field-affix">
+                                        <span class="affix">$</span>
+                                        <input type="number" id="LoanAmount" name="LoanAmount" min="500" max="5000000" step="1000" value="35000" inputmode="numeric">
                                     </div>
                                 </div>
-                                <div class="form-group">
-                                    <label for="creditScore">Credit Score (FICO)</label>
-                                    <input type="number" id="creditScore" name="CreditScore" min="300" max="850" value="710" required>
-                                    <div class="score-indicator" id="creditScoreIndicator">Good (670-739)</div>
-                                </div>
-                            </div>
-
-                            <div class="form-row two-cols">
-                                <div class="form-group">
-                                    <label for="numCreditLines">Number of Open Credit Lines</label>
-                                    <input type="number" id="numCreditLines" name="NumCreditLines" min="1" max="10" value="3" required>
-                                </div>
-                                <div class="form-group">
-                                    <label for="dtiRatio">Debt-to-Income (DTI) Ratio</label>
-                                    <div class="slider-input-combo">
-                                        <input type="range" id="dtiSlider" min="0.05" max="0.95" step="0.01" value="0.28">
-                                        <input type="number" id="dtiRatio" name="DTIRatio" min="0.05" max="0.95" step="0.01" value="0.28" required>
+                                <div class="field">
+                                    <label class="label" for="InterestRate">Interest rate</label>
+                                    <div class="field-affix affix-end">
+                                        <span class="affix">%</span>
+                                        <input type="number" id="InterestRate" name="InterestRate" min="0" max="60" step="0.1" value="8.5" inputmode="decimal">
                                     </div>
                                 </div>
                             </div>
-                        </div>
-
-                        <!-- Section 3: Loan Parameters -->
-                        <div class="form-section">
-                            <div class="section-title-wrap">
-                                <span class="section-num">03</span>
-                                <h2 class="section-title">Requested Loan Parameters</h2>
-                            </div>
-                            <div class="form-row two-cols">
-                                <div class="form-group">
-                                    <label for="loanAmount">Loan Amount ($ USD)</label>
-                                    <div class="input-with-prefix">
-                                        <span class="prefix">$</span>
-                                        <input type="number" id="loanAmount" name="LoanAmount" min="1000" max="500000" step="1000" value="35000" required>
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <label for="interestRate">Interest Rate (%)</label>
-                                    <div class="input-with-prefix">
-                                        <span class="prefix">%</span>
-                                        <input type="number" id="interestRate" name="InterestRate" min="1.0" max="35.0" step="0.1" value="8.5" required>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="form-row two-cols">
-                                <div class="form-group">
-                                    <label for="loanTerm">Loan Term</label>
-                                    <select id="loanTerm" name="LoanTerm">
-                                        <option value="12">12 Months (1 Year)</option>
-                                        <option value="24">24 Months (2 Years)</option>
-                                        <option value="36" selected>36 Months (3 Years)</option>
-                                        <option value="48">48 Months (4 Years)</option>
-                                        <option value="60">60 Months (5 Years)</option>
+                            <div class="grid-2">
+                                <div class="field">
+                                    <label class="label" for="LoanTerm">Term</label>
+                                    <select id="LoanTerm" name="LoanTerm">
+                                        <option value="12">12 months</option>
+                                        <option value="24">24 months</option>
+                                        <option value="36" selected>36 months</option>
+                                        <option value="48">48 months</option>
+                                        <option value="60">60 months</option>
                                     </select>
                                 </div>
-                                <div class="form-group">
-                                    <label for="loanPurpose">Loan Purpose</label>
-                                    <select id="loanPurpose" name="LoanPurpose">
-                                        <option value="Home" selected>Home Improvement / Purchase</option>
-                                        <option value="Auto">Auto Loan</option>
-                                        <option value="Business">Small Business</option>
-                                        <option value="Education">Education Tuition</option>
-                                        <option value="Other">Other Personal</option>
+                                <div class="field">
+                                    <label class="label" for="LoanPurpose">Purpose</label>
+                                    <select id="LoanPurpose" name="LoanPurpose">
+                                        <option>Auto</option>
+                                        <option>Business</option>
+                                        <option>Education</option>
+                                        <option selected>Home</option>
+                                        <option>Other</option>
                                     </select>
                                 </div>
                             </div>
-
-                            <!-- Binary Toggles -->
-                            <div class="toggle-grid">
-                                <div class="toggle-card">
-                                    <span class="toggle-label">Has Existing Mortgage?</span>
-                                    <div class="segmented-control">
+                            <div class="grid-2">
+                                <div class="field">
+                                    <span class="label" id="mortgageLabel">Existing mortgage</span>
+                                    <div class="segmented" role="group" aria-labelledby="mortgageLabel">
                                         <label><input type="radio" name="HasMortgage" value="No" checked><span>No</span></label>
                                         <label><input type="radio" name="HasMortgage" value="Yes"><span>Yes</span></label>
                                     </div>
                                 </div>
-                                <div class="toggle-card">
-                                    <span class="toggle-label">Has Dependents?</span>
-                                    <div class="segmented-control">
-                                        <label><input type="radio" name="HasDependents" value="No" checked><span>No</span></label>
-                                        <label><input type="radio" name="HasDependents" value="Yes"><span>Yes</span></label>
-                                    </div>
-                                </div>
-                                <div class="toggle-card">
-                                    <span class="toggle-label">Has Verified Co-Signer?</span>
-                                    <div class="segmented-control">
+                                <div class="field">
+                                    <span class="label" id="cosignerLabel">Verified co-signer</span>
+                                    <div class="segmented" role="group" aria-labelledby="cosignerLabel">
                                         <label><input type="radio" name="HasCoSigner" value="No" checked><span>No</span></label>
                                         <label><input type="radio" name="HasCoSigner" value="Yes"><span>Yes</span></label>
                                     </div>
                                 </div>
                             </div>
                         </div>
+                    </details>
 
-                        <!-- Action Button -->
-                        <div class="form-actions">
-                            <button type="submit" id="submitBtn" class="btn-primary-glow">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                                Run AI Default Risk Evaluation
-                            </button>
-                        </div>
-                    </form>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                            <svg width="16" height="16" aria-hidden="true"><use href="#i-gauge"/></svg>
+                            Evaluate risk
+                        </button>
+                        <span class="hint" id="formHint"></span>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Result ----------------------------------------------------- -->
+            <div class="result-col">
+
+                <!-- Nothing is scored until the user asks for it. -->
+                <div class="empty" id="resultEmpty">
+                    <span class="empty-icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-gauge"/></svg></span>
+                    <h2 class="empty-title">No assessment yet</h2>
+                    <p class="empty-text">Fill in the application or pick a starting profile, then evaluate.
+                        You will get a calibrated default probability and the drivers behind it.</p>
+                    <button class="btn" id="emptyEvaluateBtn">Evaluate current values</button>
                 </div>
 
-                <!-- Right Column: Results & Analytics -->
-                <div class="results-column">
-                    <!-- Loading Placeholder -->
-                    <div id="resultsLoading" class="card loading-card hidden">
-                        <div class="spinner"></div>
-                        <p>Evaluating risk vectors with AI model...</p>
+                <div class="card hidden" id="resultLoading" aria-hidden="true">
+                    <div class="skeleton-readout">
+                        <div class="skeleton skeleton-circle"></div>
+                        <div class="skeleton-lines">
+                            <div class="skeleton" style="height:44px;width:60%"></div>
+                            <div class="skeleton" style="height:14px;width:80%"></div>
+                            <div class="skeleton" style="height:14px;width:45%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <article class="verdict hidden" id="verdictCard">
+                    <div class="verdict-top">
+                        <span class="badge badge-neutral" id="tierBadge">—</span>
+                        <span class="verdict-time" id="verdictTime"></span>
                     </div>
 
-                    <!-- Verdict Card -->
-                    <div id="verdictCard" class="card verdict-card">
-                        <div class="verdict-header">
-                            <span class="badge" id="riskTierBadge">Low Risk</span>
-                            <span class="timestamp" id="evaluationTime">Just Now</span>
-                        </div>
-                        <div class="verdict-main">
-                            <h2 class="verdict-title" id="verdictTitle">Loan Approved</h2>
-                            <p class="verdict-description" id="verdictDesc">Applicant presents a strong credit profile with very low risk of default.</p>
-                        </div>
-
-                        <!-- Risk Meter & Probability -->
-                        <div class="probability-split">
-                            <div class="meter-group">
-                                <div class="meter-label">
-                                    <span>Default Risk Probability</span>
-                                    <strong id="defaultProbText">4.2%</strong>
-                                </div>
-                                <div class="progress-track">
-                                    <div class="progress-bar" id="riskProgressBar" style="width: 4.2%;"></div>
-                                </div>
-                                <div class="meter-scale">
-                                    <span>0% Safe</span>
-                                    <span>25%</span>
-                                    <span>50% Threshold</span>
-                                    <span>100% Default</span>
-                                </div>
+                    <div class="verdict-body">
+                        <!-- aria-live: results update asynchronously and were
+                             previously never announced to assistive technology. -->
+                        <div class="readout" id="readout" aria-live="polite" aria-atomic="true">
+                            <div class="readout-figure">
+                                <svg viewBox="0 0 120 120" aria-hidden="true">
+                                    <circle class="readout-track" cx="60" cy="60" r="52"/>
+                                    <circle class="readout-arc" id="readoutArc" cx="60" cy="60" r="52"
+                                            stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+                                </svg>
+                                <span class="readout-figure-label" id="readoutTier"></span>
                             </div>
-
-                            <div class="chart-box">
-                                <canvas id="probabilityChart" width="120" height="120"></canvas>
-                            </div>
-                        </div>
-
-                        <!-- Key Financial Metrics Grid -->
-                        <div class="metrics-grid">
-                            <div class="metric-cell">
-                                <span class="metric-label">Est. Monthly Payment</span>
-                                <span class="metric-value" id="estPayment">$1,105 /mo</span>
-                            </div>
-                            <div class="metric-cell">
-                                <span class="metric-label">Payment-to-Income</span>
-                                <span class="metric-value" id="ptiRatio">15.6%</span>
-                            </div>
-                            <div class="metric-cell">
-                                <span class="metric-label">Loan-to-Income</span>
-                                <span class="metric-value" id="ltiRatio">41.2%</span>
-                            </div>
-                            <div class="metric-cell">
-                                <span class="metric-label">Debt-to-Income</span>
-                                <span class="metric-value" id="dtiDisplay">28.0%</span>
+                            <div class="readout-main">
+                                <div class="readout-value" id="probValue">—<sup>%</sup></div>
+                                <p class="readout-caption" id="probCaption">Probability of default</p>
                             </div>
                         </div>
 
-                        <!-- Key Drivers / Impact Factors -->
-                        <div class="factors-section">
-                            <h3 class="factors-title">Key Underwriting Drivers</h3>
-                            <ul class="factors-list" id="factorsList">
-                                <li class="factor-item positive">
-                                    <span class="icon">✓</span>
-                                    <span>High annual income ($85,000) significantly reduces default risk.</span>
-                                </li>
-                                <li class="factor-item positive">
-                                    <span class="icon">✓</span>
-                                    <span>Strong credit score (710) indicates solid borrowing history.</span>
-                                </li>
-                            </ul>
+                        <h2 class="verdict-headline" id="verdictHeadline"></h2>
+                        <p class="verdict-detail" id="verdictDetail"></p>
+
+                        <!-- Context: a percentage means nothing without the base rate. -->
+                        <div class="risk-scale">
+                            <div class="risk-scale-bar">
+                                <span class="risk-scale-base" id="baseRateMark" title="Portfolio base rate"></span>
+                                <span class="risk-scale-marker" id="riskMarker"></span>
+                            </div>
+                            <div class="risk-scale-legend">
+                                <span>0%</span>
+                                <span id="baseRateLabel"></span>
+                                <span id="scaleMaxLabel">40%</span>
+                            </div>
                         </div>
+
+                        <div class="metrics">
+                            <div class="metric">
+                                <span class="metric-label">Monthly payment</span>
+                                <span class="metric-value" id="mPayment">—</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Payment-to-income</span>
+                                <span class="metric-value" id="mPti">—</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Loan-to-income</span>
+                                <span class="metric-value" id="mLti">—</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Residual monthly income</span>
+                                <span class="metric-value" id="mResidual">—</span>
+                            </div>
+                        </div>
+
+                        <div class="drivers">
+                            <div class="drivers-head">
+                                <h3 class="card-title">What drove this</h3>
+                                <span class="hint" title="Exact additive attributions in the model's log-odds space. Not causal effects.">
+                                    model attribution <span class="tooltip-hint" aria-hidden="true">?</span>
+                                </span>
+                            </div>
+                            <ul id="driversList"></ul>
+                        </div>
+
+                        <div class="provenance" id="provenance"></div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================================================== 2. What-if ---- -->
+    <section class="panel" id="panel-simulate" role="tabpanel" aria-labelledby="tab-simulate" tabindex="0" hidden>
+        <div class="panel-head">
+            <h1 class="panel-title">What-if sensitivity</h1>
+            <p class="panel-sub">Adjust a term and watch risk respond. The curve shows the model's full
+                response across the range, not just the point you happen to be on.</p>
+        </div>
+
+        <div class="sim-grid">
+            <div class="card">
+                <div class="card-head"><h2 class="card-title">Adjust terms</h2>
+                    <button class="btn btn-sm btn-ghost" id="simResetBtn">Reset</button>
+                </div>
+
+                <div class="sim-control">
+                    <div class="sim-control-head">
+                        <label class="label" style="margin:0" for="simIncome">Annual income</label>
+                        <span class="sim-value" id="simIncomeVal"></span>
+                    </div>
+                    <input type="range" id="simIncome" min="15000" max="300000" step="1000" data-field="Income">
+                </div>
+                <div class="sim-control">
+                    <div class="sim-control-head">
+                        <label class="label" style="margin:0" for="simLoan">Loan amount</label>
+                        <span class="sim-value" id="simLoanVal"></span>
+                    </div>
+                    <input type="range" id="simLoan" min="1000" max="300000" step="1000" data-field="LoanAmount">
+                </div>
+                <div class="sim-control">
+                    <div class="sim-control-head">
+                        <label class="label" style="margin:0" for="simRate">Interest rate</label>
+                        <span class="sim-value" id="simRateVal"></span>
+                    </div>
+                    <input type="range" id="simRate" min="1" max="40" step="0.1" data-field="InterestRate">
+                </div>
+                <div class="sim-control">
+                    <div class="sim-control-head">
+                        <label class="label" style="margin:0" for="simCredit">Credit score</label>
+                        <span class="sim-value" id="simCreditVal"></span>
+                    </div>
+                    <input type="range" id="simCredit" min="300" max="850" step="5" data-field="CreditScore">
+                </div>
+                <div class="sim-control">
+                    <div class="sim-control-head">
+                        <label class="label" style="margin:0" for="simDti">Debt-to-income</label>
+                        <span class="sim-value" id="simDtiVal"></span>
+                    </div>
+                    <input type="range" id="simDti" min="0" max="0.95" step="0.01" data-field="DTIRatio">
+                </div>
+                <div class="sim-control">
+                    <span class="label" id="simCosignerLabel">Verified co-signer</span>
+                    <div class="segmented" role="group" aria-labelledby="simCosignerLabel">
+                        <label><input type="radio" name="simCoSigner" value="No" checked><span>No</span></label>
+                        <label><input type="radio" name="simCoSigner" value="Yes"><span>Yes</span></label>
                     </div>
                 </div>
             </div>
-        </section>
 
-        <!-- TAB 2: WHAT-IF SCENARIO SIMULATOR -->
-        <section id="what-if-sandbox" class="tab-content">
-            <div class="sandbox-header">
-                <h2>Real-Time "What-If" Sensitivity Simulator</h2>
-                <p>Dynamically modify loan conditions and financial metrics to see how risk probabilities shift in real-time.</p>
-            </div>
-
-            <div class="sandbox-grid">
-                <!-- Controls -->
-                <div class="sandbox-controls card">
-                    <h3 class="card-subtitle">Adjust Borrower Variables</h3>
-
-                    <div class="slider-control">
-                        <div class="slider-header">
-                            <label>Annual Income</label>
-                            <span class="val-badge" id="simIncomeVal">$85,000</span>
-                        </div>
-                        <input type="range" id="simIncome" min="15000" max="250000" step="5000" value="85000">
-                    </div>
-
-                    <div class="slider-control">
-                        <div class="slider-header">
-                            <label>Loan Amount</label>
-                            <span class="val-badge" id="simLoanVal">$35,000</span>
-                        </div>
-                        <input type="range" id="simLoan" min="5000" max="250000" step="5000" value="35000">
-                    </div>
-
-                    <div class="slider-control">
-                        <div class="slider-header">
-                            <label>Interest Rate</label>
-                            <span class="val-badge" id="simRateVal">8.5%</span>
-                        </div>
-                        <input type="range" id="simRate" min="2.0" max="30.0" step="0.5" value="8.5">
-                    </div>
-
-                    <div class="slider-control">
-                        <div class="slider-header">
-                            <label>Credit Score (FICO)</label>
-                            <span class="val-badge" id="simCreditVal">710</span>
-                        </div>
-                        <input type="range" id="simCredit" min="300" max="850" step="10" value="710">
-                    </div>
-
-                    <div class="slider-control">
-                        <div class="slider-header">
-                            <label>Debt-to-Income (DTI)</label>
-                            <span class="val-badge" id="simDtiVal">28%</span>
-                        </div>
-                        <input type="range" id="simDti" min="0.05" max="0.90" step="0.01" value="0.28">
-                    </div>
-
-                    <div class="slider-control">
-                        <div class="slider-header">
-                            <label>Add Co-Signer Guarantee?</label>
-                            <span class="val-badge" id="simCosignerVal">No</span>
-                        </div>
-                        <div class="segmented-control">
-                            <label><input type="radio" name="simCoSigner" value="No" checked onchange="updateSimCosigner('No')"><span>No</span></label>
-                            <label><input type="radio" name="simCoSigner" value="Yes" onchange="updateSimCosigner('Yes')"><span>Yes</span></label>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Simulation Output -->
-                <div class="sandbox-results card">
-                    <h3 class="card-subtitle">Live Simulated Outcome</h3>
-                    
-                    <div class="sim-score-box">
-                        <div class="sim-prob-large" id="simDefaultProb">4.2%</div>
-                        <div class="sim-prob-label">Simulated Default Risk Probability</div>
-                        <div class="badge" id="simRiskBadge">Low Risk / Approved</div>
-                    </div>
-
-                    <div class="sim-comparison-table">
-                        <div class="comp-row">
-                            <span>Monthly Payment</span>
-                            <strong id="simMonthlyPayment">$1,105 /mo</strong>
-                        </div>
-                        <div class="comp-row">
-                            <span>Payment-to-Income</span>
-                            <strong id="simPti">15.6%</strong>
-                        </div>
-                        <div class="comp-row">
-                            <span>Risk Shift vs Baseline</span>
-                            <strong id="simRiskShift" class="neutral">0.0%</strong>
-                        </div>
-                    </div>
-
-                    <div class="sim-advice-card" id="simAdviceCard">
-                        💡 <strong>Underwriting Insight:</strong> This applicant maintains a safe buffer. Raising the loan to over $100,000 or an interest rate above 18% would trigger moderate risk thresholds.
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB 3: BATCH CSV PREDICTOR -->
-        <section id="batch-predictor" class="tab-content">
-            <div class="batch-header-box card">
-                <div>
-                    <h2>Batch Loan Portfolio Scoring</h2>
-                    <p>Score hundreds of loan applications simultaneously. Upload a CSV or load representative samples from the dataset.</p>
-                </div>
-                <div class="batch-actions">
-                    <button type="button" class="btn-secondary" onclick="loadBatchSamples(20)">
-                        Load 20 Records from Dataset
-                    </button>
-                    <label class="btn-primary" style="cursor: pointer;">
-                        <span>Upload CSV File</span>
-                        <input type="file" id="batchCsvInput" accept=".csv" style="display: none;" onchange="handleCsvUpload(event)">
-                    </label>
-                </div>
-            </div>
-
-            <!-- Batch Summary Stats -->
-            <div class="batch-stats-row hidden" id="batchStatsRow">
-                <div class="stat-card">
-                    <span class="stat-num" id="batchTotalCount">0</span>
-                    <span class="stat-title">Applications Scored</span>
-                </div>
-                <div class="stat-card success">
-                    <span class="stat-num" id="batchSafeCount">0</span>
-                    <span class="stat-title">Safe / Approved</span>
-                </div>
-                <div class="stat-card danger">
-                    <span class="stat-num" id="batchDefaultCount">0</span>
-                    <span class="stat-title">High Default Risk</span>
-                </div>
-                <div class="stat-card">
-                    <span class="stat-num" id="batchDefaultRate">0.0%</span>
-                    <span class="stat-title">Portfolio Default Rate</span>
-                </div>
-            </div>
-
-            <!-- Batch Table -->
-            <div class="card batch-table-card">
-                <div class="table-controls">
-                    <input type="text" id="tableSearch" placeholder="Filter by Loan ID or Status..." onkeyup="filterBatchTable()">
-                    <div class="filter-group">
-                        <button class="filter-pill active" onclick="setTableFilter('all', this)">All Records</button>
-                        <button class="filter-pill" onclick="setTableFilter('Safe', this)">Approved Only</button>
-                        <button class="filter-pill" onclick="setTableFilter('Default', this)">Default Risk Only</button>
-                    </div>
-                </div>
-
-                <div class="table-container">
-                    <table class="data-table" id="batchResultsTable">
-                        <thead>
-                            <tr>
-                                <th>Loan ID</th>
-                                <th>Age</th>
-                                <th>Income</th>
-                                <th>Loan Amount</th>
-                                <th>Credit Score</th>
-                                <th>Interest Rate</th>
-                                <th>Education</th>
-                                <th>Default Prob</th>
-                                <th>Verdict</th>
-                            </tr>
-                        </thead>
-                        <tbody id="batchTableBody">
-                            <tr>
-                                <td colspan="9" class="empty-msg">No batch data loaded. Click "Load 20 Records" or upload a CSV to begin.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB 4: MODEL EXPLORER & INSIGHTS -->
-        <section id="model-explorer" class="tab-content">
-            <div class="grid-layout">
-                <!-- Left: Feature Importance / Coefficients -->
+            <div class="stack">
                 <div class="card">
-                    <h2 class="section-title" id="importanceTitle">Model Weights & Feature Impacts</h2>
-                    <p class="section-desc" id="importanceDesc">Standardized feature coefficients representing positive and negative odds multipliers.</p>
-                    <div class="chart-container" style="height: 480px; position: relative;">
-                        <canvas id="importanceChart"></canvas>
+                    <div class="card-head"><h2 class="card-title">Simulated outcome</h2>
+                        <span class="badge badge-neutral" id="simTier">—</span>
+                    </div>
+                    <div class="sim-readout" aria-live="polite" aria-atomic="true">
+                        <span class="sim-figure" id="simProb">—%</span>
+                        <span class="sim-shift" id="simShift">baseline</span>
+                    </div>
+                    <div class="metrics" style="margin-top:var(--s-5)">
+                        <div class="metric"><span class="metric-label">Monthly payment</span>
+                            <span class="metric-value" id="simPayment">—</span></div>
+                        <div class="metric"><span class="metric-label">Payment-to-income</span>
+                            <span class="metric-value" id="simPti">—</span></div>
+                    </div>
+                    <div class="sim-advice" id="simAdvice" hidden>
+                        <svg aria-hidden="true"><use href="#i-spark"/></svg><span id="simAdviceText"></span>
                     </div>
                 </div>
 
-                <!-- Right: Model Metadata -->
-                <div class="metadata-column">
-                    <div class="card">
-                        <h2 class="section-title">Active Model Specifications</h2>
-                        <div class="spec-list">
-                            <div class="spec-item">
-                                <span class="spec-label">Selected Model</span>
-                                <span class="spec-val" id="specModelName">Logistic Regression</span>
-                            </div>
-                            <div class="spec-item">
-                                <span class="spec-label">Algorithm Type</span>
-                                <span class="spec-val" id="specModelType">LogisticRegression Pipeline</span>
-                            </div>
-                            <div class="spec-item">
-                                <span class="spec-label">Total Features</span>
-                                <span class="spec-val">22 Encoded Inputs</span>
-                            </div>
-                            <div class="spec-item">
-                                <span class="spec-label">Target Metric</span>
-                                <span class="spec-val">Binary Default (0 / 1)</span>
-                            </div>
-                            <div class="spec-item">
-                                <span class="spec-label">Interpretability</span>
-                                <span class="spec-val">Exact Odds Ratios (White-box)</span>
-                            </div>
+                <div class="card">
+                    <div class="card-head">
+                        <h2 class="card-title">Response curve</h2>
+                        <div class="sim-chart-picker" role="group" aria-label="Curve variable">
+                            <button class="chip is-active" data-curve="CreditScore">Credit score</button>
+                            <button class="chip" data-curve="InterestRate">Rate</button>
+                            <button class="chip" data-curve="LoanAmount">Amount</button>
+                            <button class="chip" data-curve="DTIRatio">DTI</button>
+                            <button class="chip" data-curve="Income">Income</button>
                         </div>
                     </div>
-
-                    <div class="card" style="margin-top: 1.5rem;">
-                        <h2 class="section-title">Dataset Training Context</h2>
-                        <p class="section-desc">Extracted from <code>Loan_default.csv</code> (255,347 records).</p>
-                        <div class="spec-list" id="datasetStatsList">
-                            <div class="spec-item">
-                                <span class="spec-label">Average Income</span>
-                                <span class="spec-val" id="metaAvgIncome">$68,500</span>
-                            </div>
-                            <div class="spec-item">
-                                <span class="spec-label">Average Credit Score</span>
-                                <span class="spec-val" id="metaAvgCredit">575</span>
-                            </div>
-                            <div class="spec-item">
-                                <span class="spec-label">Average Interest Rate</span>
-                                <span class="spec-val" id="metaAvgRate">13.8%</span>
-                            </div>
-                            <div class="spec-item">
-                                <span class="spec-label">Baseline Default Rate</span>
-                                <span class="spec-val" id="metaDefaultRate">11.6%</span>
-                            </div>
-                        </div>
-                    </div>
+                    <div class="sim-chart-wrap"><canvas id="sensitivityChart"></canvas></div>
+                    <p class="hint" id="curveNote" style="margin-top:var(--s-3)">The model is monotonically
+                        constrained in each of these, so the curve can only move one way.</p>
                 </div>
             </div>
-        </section>
-    </main>
+        </div>
+    </section>
 
-    <!-- Custom Script -->
-    <script src="/static/js/app.js"></script>
+    <!-- =================================================== 3. Portfolio --- -->
+    <section class="panel" id="panel-batch" role="tabpanel" aria-labelledby="tab-batch" tabindex="0" hidden>
+        <div class="panel-head">
+            <h1 class="panel-title">Portfolio scoring</h1>
+            <p class="panel-sub">Score a CSV of applications. Rows that fail validation are reported with
+                their line number rather than silently dropped.</p>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+            <span class="empty-icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-upload"/></svg></span>
+            <p class="empty-title">Drop a CSV here</p>
+            <p class="empty-text">or choose a file. Up to 5,000 rows per batch.</p>
+            <div class="dropzone-actions">
+                <button class="btn btn-primary" id="chooseFileBtn">Choose CSV file</button>
+                <button class="btn" id="loadSampleBatchBtn">Load 20 sample records</button>
+            </div>
+            <label class="sr-only" for="csvInput">CSV file</label>
+            <input type="file" id="csvInput" accept=".csv,text/csv" class="hidden">
+        </div>
+
+        <div id="batchResults" class="hidden" style="margin-top:var(--s-6)">
+            <div class="batch-stats">
+                <div class="stat"><span class="stat-label">Scored</span><span class="stat-value" id="bTotal">0</span></div>
+                <div class="stat"><span class="stat-label">Approved</span><span class="stat-value is-success" id="bSafe">0</span></div>
+                <div class="stat"><span class="stat-label">Declined</span><span class="stat-value is-danger" id="bDefault">0</span></div>
+                <div class="stat"><span class="stat-label">Decline rate</span><span class="stat-value" id="bRate">0%</span></div>
+                <div class="stat"><span class="stat-label">Portfolio base rate</span><span class="stat-value" id="bBase">—</span></div>
+            </div>
+
+            <div class="rejected-note hidden" id="rejectedNote"></div>
+
+            <div class="table-toolbar">
+                <div class="search">
+                    <svg aria-hidden="true"><use href="#i-search"/></svg>
+                    <label class="sr-only" for="tableSearch">Search records</label>
+                    <input type="search" id="tableSearch" placeholder="Search by ID…">
+                </div>
+                <div class="filter-group" role="group" aria-label="Filter by outcome">
+                    <button class="chip is-active" data-filter="all" aria-pressed="true">All</button>
+                    <button class="chip" data-filter="safe" aria-pressed="false">Approved</button>
+                    <button class="chip" data-filter="default" aria-pressed="false">Declined</button>
+                </div>
+                <span class="spacer"></span>
+                <button class="btn btn-sm" id="exportCsvBtn">Export results</button>
+            </div>
+
+            <div class="table-wrap">
+                <table id="batchTable">
+                    <caption class="sr-only">Scored loan applications</caption>
+                    <thead>
+                        <tr>
+                            <th aria-sort="none" data-sort="id">Record</th>
+                            <th aria-sort="none" data-sort="credit_score">Credit</th>
+                            <th aria-sort="none" data-sort="income">Income</th>
+                            <th aria-sort="none" data-sort="loan_amount">Amount</th>
+                            <th aria-sort="none" data-sort="interest_rate">Rate</th>
+                            <th aria-sort="descending" data-sort="default_prob">Default risk</th>
+                            <th aria-sort="none" data-sort="prediction">Outcome</th>
+                        </tr>
+                    </thead>
+                    <tbody id="batchTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================= 4. Model --- -->
+    <section class="panel" id="panel-model" role="tabpanel" aria-labelledby="tab-model" tabindex="0" hidden>
+        <div class="panel-head">
+            <h1 class="panel-title">Model card</h1>
+            <p class="panel-sub">Held-out test performance, decision policy and provenance for the version
+                currently being served.</p>
+        </div>
+
+        <div class="insights-grid">
+            <div class="card">
+                <div class="card-head">
+                    <h2 class="card-title">Feature contributions</h2>
+                    <span class="hint">mean |contribution| to log-odds</span>
+                </div>
+                <div class="importance-wrap"><canvas id="importanceChart"></canvas></div>
+            </div>
+
+            <div class="stack">
+                <div class="card">
+                    <div class="card-head"><h2 class="card-title">Test performance</h2></div>
+                    <div class="metric-grid" id="perfGrid"></div>
+                    <p class="hint" style="margin-top:var(--s-4)">At an 11.6% base rate, accuracy is not a
+                        meaningful measure. Average precision and KS are.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-head"><h2 class="card-title">Decision policy</h2></div>
+                    <div class="spec-list" id="policyList"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head"><h2 class="card-title">Provenance</h2></div>
+                    <div class="spec-list" id="specList"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head"><h2 class="card-title">Fair lending</h2></div>
+                    <div class="spec-list" id="fairnessList"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>

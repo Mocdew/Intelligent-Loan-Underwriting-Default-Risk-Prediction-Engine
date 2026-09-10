@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "canborrow",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
+      "runtimeArgs": ["run_app.py"],
+      "port": 5000,
+      "env": { "CANBORROW_DEV": "1" }
+    }
+  ]
+}
