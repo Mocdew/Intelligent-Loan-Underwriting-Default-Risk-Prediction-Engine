@@ -24,16 +24,25 @@ Thumbs.db
 # unreproducible. Training lives in src/canborrow/training/.
 scratch/
 
-# Large data. Track with git-lfs or fetch from source; do not commit 24 MB
-# of CSV. Remove the existing copy from history with:
-#   git rm --cached Loan_default.csv
-Loan_default.csv
+# The training extract lives in data/ and is deliberately tracked: it is
+# already present in this repository's history, so ignoring it now would break
+# a fresh clone without making the repository any smaller. Additional local
+# extracts dropped into data/ are ignored.
+data/*.csv
+!data/Loan_default.csv
 
 # Model artifacts and runtime logs. Versioned bundles are build outputs;
-# publish them to a registry or object store, not to git.
+# publish them to a registry or object store, not to git. The two legacy
+# root-level .pkl files these rules used to shadow have been removed.
 artifacts/
 *.pkl
 *.joblib
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+# Editor / OS shortcuts dropped into the config directory
+.claude/*.lnk
 
 # Test / coverage
 .pytest_cache/

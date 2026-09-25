@@ -12,14 +12,16 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-DATA_PATH = Path(os.environ.get("CANBORROW_DATA", PROJECT_ROOT / "Loan_default.csv"))
+DATA_PATH = Path(os.environ.get("CANBORROW_DATA", PROJECT_ROOT / "data" / "Loan_default.csv"))
 ARTIFACT_ROOT = Path(os.environ.get("CANBORROW_ARTIFACTS", PROJECT_ROOT / "artifacts"))
 SCORE_LOG_PATH = Path(
     os.environ.get("CANBORROW_SCORE_LOG", PROJECT_ROOT / "artifacts" / "scores.jsonl")
 )
 #: Model card for the currently promoted version. Every version also keeps its
 #: own card beside its manifest; this copy tracks whatever is being served.
-MODEL_CARD_PATH = Path(os.environ.get("CANBORROW_MODEL_CARD", PROJECT_ROOT / "MODEL_CARD.md"))
+MODEL_CARD_PATH = Path(
+    os.environ.get("CANBORROW_MODEL_CARD", PROJECT_ROOT / "docs" / "MODEL_CARD.md")
+)
 
 TARGET_COLUMN = "Default"
 ID_COLUMN = "LoanID"

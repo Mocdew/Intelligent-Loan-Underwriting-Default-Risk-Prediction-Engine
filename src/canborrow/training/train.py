@@ -320,6 +320,9 @@ def render_model_card(manifest: dict[str, Any], destination: Path) -> Path:
         "Library versions are recorded in `manifest.json` beside the artifacts.",
         "",
     ]
+    # The destination is configurable (CANBORROW_MODEL_CARD) and now defaults to
+    # docs/, so do not assume the directory already exists.
+    destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text("\n".join(lines), encoding="utf-8")
     return destination
 

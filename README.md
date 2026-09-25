@@ -54,8 +54,9 @@ Pinning is deliberate: floating version ranges previously allowed artifacts seri
 under one scikit-learn release to be deserialized under another, which raises
 `InconsistentVersionWarning` and provides no guarantee of numerical equivalence.
 
-The training dataset (`Loan_default.csv`, 255,347 records) is not distributed with the
-repository. Set `CANBORROW_DATA` to its location, or place it in the project root.
+The training extract (`data/Loan_default.csv`, 255,347 records) is tracked in this
+repository, so a fresh clone can train without fetching anything. Point `CANBORROW_DATA`
+at a different file to train on your own extract.
 
 ---
 
@@ -238,7 +239,7 @@ Calibration check on the same cohort:
 | LightGBM | 0.1170 | 0.1161 | 1.008 |
 
 Each training run regenerates these figures into `artifacts/<version>/manifest.json` and
-`MODEL_CARD.md`.
+`docs/MODEL_CARD.md`.
 
 ---
 
@@ -389,8 +390,9 @@ touch targets below 720px, and `prefers-reduced-motion` honoured for all animati
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `CANBORROW_DATA` | `./Loan_default.csv` | Training and reference dataset |
+| `CANBORROW_DATA` | `./data/Loan_default.csv` | Training and reference dataset |
 | `CANBORROW_ARTIFACTS` | `./artifacts` | Versioned model bundle directory |
+| `CANBORROW_MODEL_CARD` | `./docs/MODEL_CARD.md` | Model card for the promoted version |
 | `CANBORROW_MODEL_VERSION` | `latest` | Version to serve |
 | `CANBORROW_DEFAULT_MODEL` | `lightgbm` | Model used when a request specifies none |
 | `CANBORROW_CORS_ORIGINS` | *(unset)* | Comma-separated allowed origins; same-origin only when unset |
@@ -426,10 +428,23 @@ src/canborrow/
     app.py           Flask application factory and routes
     errors.py        Structured error handling
     ratelimit.py     Per-client sliding-window limiter
-templates/           Interface markup
+
+app.py               WSGI entry point
+run_app.py           Local development launcher
+
+data/                Training extract
+docs/                Generated model card and the technical review deck
+notebooks/           Exploratory and historical analysis (not on the training path)
 static/              Stylesheet and application script
+templates/           Interface markup
 tests/               93 tests
+
+artifacts/           Versioned model bundles - build output, not tracked
 ```
+
+Everything that produces a servable model lives in `src/canborrow/`. The notebooks are
+reference material and are not imported by the package, the service or the test suite;
+see `notebooks/README.md`.
 
 ---
 
@@ -460,8 +475,9 @@ template changes require a service restart.
   model registry or object store, and promote a version explicitly.
 - Pin the exact Python, scikit-learn, LightGBM, NumPy and joblib versions in the deployment
   image to match those recorded in the artifact manifest.
-- `Loan_default.csv` is excluded from version control. If it is already tracked, remove it
-  with `git rm --cached Loan_default.csv`.
+- `data/Loan_default.csv` is tracked deliberately. It already exists in this repository's
+  history, so ignoring it would break a fresh clone without reducing repository size. Use
+  `CANBORROW_DATA` to train against an extract held elsewhere.
 
 Recommended promotion sequence: review the manifest and model card, run the test suite
 against the candidate version, deploy to staging, compare shadow predictions against the
